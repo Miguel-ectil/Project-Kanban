@@ -1,12 +1,12 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import KanbanCard from '@/components/KanbanCard';
 import { motion } from 'framer-motion';
 import Message from '@/context/ToastContext';
 import Cookies from 'js-cookie';
-import { useDemoMode } from '@/context/DemoModeContext';
-import { DEMO_CHANGED_EVENT, isValidTaskList, loadDemoTasks, updateDemoTask } from '@/lib/demoTasks';
+import { useTasks } from '@/context/TasksContext';
+import { updateDemoTask } from '@/lib/demoTasks';
 
 type ColumnType = {
   name: string;
@@ -14,8 +14,6 @@ type ColumnType = {
 };
 
 const Home = () => {
-  const [dadosKanban, setDadosKanban] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true); 
   const [message, setMessage] = useState<string>('');
   const [messageType, setMessageType] = useState<'success' | 'error' | 'info'>('info');
 
@@ -31,74 +29,7 @@ const Home = () => {
     finalizado: { name: 'Feito', items: [] },
   });
 
-  const { isDemo, setIsDemo } = useDemoMode();
-  const [retrying, setRetrying] = useState(false);
-  const demoActiveRef = useRef(false);
-  const [toastKey, setToastKey] = useState(0);
-
-  const notify = (text: string, type: 'success' | 'error' | 'info') => {
-    setMessage(text);
-    setMessageType(type);
-    setToastKey((k) => k + 1);
-  };
-
-  // Retorna true se o backend respondeu com uma lista válida (mesmo vazia).
-  const getDadosKanban = async (): Promise<boolean> => {
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-      const response = await axios.get(`${apiUrl}/tasks`);
-
-      if (!isValidTaskList(response.data)) {
-        throw new Error('Resposta inválida do servidor');
-      }
-
-      // Dados reais substituem completamente qualquer dado de demonstração.
-      demoActiveRef.current = false;
-      setIsDemo(false);
-      setDadosKanban(response.data);
-      setLoading(false);
-      if (response.data.length === 0) {
-        notify("Nenhuma tarefa encontrada.\n por favor comece cadastrando uma tarefa.", "info");
-      } else {
-        setMessage("");
-      }
-      return true;
-    } catch (error: any) {
-      setIsDemo(true);
-      setDadosKanban(loadDemoTasks());
-      setLoading(false);
-      // O toast só aparece na transição para o modo demonstração.
-      if (!demoActiveRef.current) {
-        demoActiveRef.current = true;
-        notify("Modo demonstração ativado. Você está utilizando dados de exemplo; suas alterações ficam salvas apenas neste navegador.", "info");
-      }
-      return false;
-    }
-  };
-
-  const retryConnection = async () => {
-    setRetrying(true);
-    const ok = await getDadosKanban();
-    setRetrying(false);
-    if (ok) {
-      Cookies.remove('kanbanTasks');
-      notify("Conexão restabelecida. Dados reais carregados.", "success");
-    } else {
-      notify("Não foi possível restabelecer a conexão com o servidor.", "error");
-    }
-  };
-
-  useEffect(() => {
-    getDadosKanban();
-  }, []);
-
-  // Em modo demonstração, recarrega do localStorage sempre que ele for alterado.
-  useEffect(() => {
-    if (!isDemo) return;
-    const refresh = () => setDadosKanban(loadDemoTasks());
-    window.addEventListener(DEMO_CHANGED_EVENT, refresh);
-    return () => window.removeEventListener(DEMO_CHANGED_EVENT, refresh);
-  }, [isDemo]);
+  const { tasks: dadosKanban, loading, isDemo, retrying, retryConnection, patchTask } = useTasks();
 
   useEffect(() => {
     const colunasAtualizadas: any = {
@@ -119,7 +50,7 @@ const Home = () => {
     return Array.from({ length: 3 }).map((_, index) => (
       <motion.div
         key={index}
-        className="bg-gray-300 animate-pulse rounded-lg p-4 h-24 my-2"
+        className="bg-gray-300 dark:bg-[#2c2b42] animate-pulse rounded-lg p-4 h-24 my-2"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -165,6 +96,7 @@ const Home = () => {
     Cookies.set('kanbanTasks', JSON.stringify(updatedTasks), { expires: 7 });
   
     setColumns(updatedColumns);
+    patchTask(itemToMove.id, { status: newStatus as any });
   
     try {
       const data = { 
@@ -184,7 +116,7 @@ const Home = () => {
   
   return (
     <div className="flex min-h-screen flex-col items-center justify-start py-24 w-full">
-      {message && <Message key={toastKey} type={messageType} message={message} />}
+      {message && <Message type={messageType} message={message} />}
       {isDemo && (
         <div className="w-full mb-4 flex justify-end">
           <button
@@ -208,12 +140,12 @@ const Home = () => {
         {Object.entries(columns).map(([columnName, column], colIndex) => (
           <motion.div
             key={columnName}
-            className="border-[#4E4563] bg-[#F2F2F2] rounded-lg px-4 py-4 w-full"
+            className="border-[#4E4563] bg-[#F2F2F2] dark:bg-[#1e1d2b] rounded-lg px-4 py-4 w-full"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1.5, scale: 1 }}
             transition={{ duration: 0.3, delay: colIndex * 0.2 }}
           >
-            <strong className="text-black text-xl ml-2">{column.name}</strong>
+            <strong className="text-black dark:text-gray-100 text-xl ml-2">{column.name}</strong>
             <div>
               {loading
                 ? renderSkeletons()

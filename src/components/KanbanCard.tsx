@@ -103,8 +103,8 @@ const KanbanCard: React.FC<KanbanCardProps> = ({
       {message && <Message type={messageType} message={message} />}
       {showConfirmation && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 animate-fade-in px-4">
-          <div className="bg-white p-6 rounded-xl shadow-xl text-center text-black w-full max-w-md border border-blue-500">
-            <p className="text-lg md:text-xl font-semibold mb-4 text-gray-800">
+          <div className="bg-white dark:bg-[#1e1d2b] p-6 rounded-xl shadow-xl text-center text-black dark:text-gray-100 w-full max-w-md border border-blue-500">
+            <p className="text-lg md:text-xl font-semibold mb-4 text-gray-800 dark:text-gray-100">
               Tem certeza que deseja excluir esta tarefa?
             </p>
             <div className="flex justify-center gap-4">
@@ -134,7 +134,7 @@ const KanbanCard: React.FC<KanbanCardProps> = ({
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.1}
         onDragEnd={(event, info) => moveCard({ id, index, columnIndex, dragDistance: info.offset.x })}
-        className="border-[#4E4563] bg-[#FFFFFF] text-black rounded-lg px-4 py-3.5 m-2 overflow-hidden cursor-grab"
+        className="border-[#4E4563] bg-[#FFFFFF] dark:bg-[#2c2b42] text-black dark:text-gray-100 rounded-lg px-4 py-3.5 m-2 overflow-hidden cursor-grab"
       >
         <div className="relative">
           <div className="flex justify-between items-center">
@@ -147,7 +147,7 @@ const KanbanCard: React.FC<KanbanCardProps> = ({
           </div>
 
           {showMenu && (
-            <div className="absolute top-0 right-0 mt-8 bg-gray-200 shadow-lg rounded-lg p-1 w-36">
+            <div className="absolute top-0 right-0 mt-8 bg-gray-200 dark:bg-[#3a3956] shadow-lg rounded-lg p-1 w-36">
               <ul>
                 <li className="cursor-pointer text-blue-500 hover:text-white hover:bg-[#4379dde0] border rounded-md px-2 py-0.5" onClick={openEditModal}>Editar</li>
                 <li className="cursor-pointer text-red-500 hover:text-white hover:bg-[#d44242d3] border rounded-md px-2 py-0.5" onClick={openDellMessage}>Excluir</li>
