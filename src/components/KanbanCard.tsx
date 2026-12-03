@@ -4,6 +4,8 @@ import { BiAlarm, BiCheckCircle, BiDotsVerticalRounded } from 'react-icons/bi';
 import NewCard from './newCard';
 import axios from 'axios';
 import Message from '@/context/ToastContext';
+import { useDemoMode } from '@/context/DemoModeContext';
+import { deleteDemoTask } from '@/lib/demoTasks';
 
 interface KanbanCardProps {
   id: string;
@@ -26,6 +28,7 @@ const KanbanCard: React.FC<KanbanCardProps> = ({
   columnIndex,
   moveCard
 }) => {
+  const { isDemo } = useDemoMode();
   const [showMenu, setShowMenu] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [message, setMessage] = useState<string>('');
@@ -37,6 +40,11 @@ const KanbanCard: React.FC<KanbanCardProps> = ({
   };
 
   const handleDelete = async () => {
+    if (isDemo) {
+      setShowConfirmation(false);
+      deleteDemoTask(id);
+      return;
+    }
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL;
       const response = await axios.delete(`${apiUrl}/delete-task/${id}`);
