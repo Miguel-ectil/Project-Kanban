@@ -6,3 +6,7 @@ body {
   background-color: #e3e3f0;
 }
 
+.dark body {
+  background-color: #14131f;
+  color-scheme: dark;
+}
