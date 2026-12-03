@@ -3,6 +3,8 @@ import { Fragment, useRef, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import axios from 'axios';
 import Message from '@/context/ToastContext';
+import { useDemoMode } from '@/context/DemoModeContext';
+import { createDemoTask, updateDemoTask } from '@/lib/demoTasks';
 
 interface NewCardProps {
   onClose: () => void;
@@ -13,6 +15,7 @@ interface NewCardProps {
   priority?: string;
 }
 export default function NewCard({ onClose, id, titleTask, description, final_date, priority }: NewCardProps) {
+  const { isDemo } = useDemoMode();
   const cancelButtonRef = useRef(null);
   const [idTask, setIdTask] = useState(id);
   const [title, setTitle] = useState(titleTask || ''); 
@@ -49,6 +52,11 @@ export default function NewCard({ onClose, id, titleTask, description, final_dat
           final_date: date, 
           priority: taskPriority, 
         };
+        if (isDemo) {
+          createDemoTask(data);
+          onClose();
+          return;
+        }
         const apiUrl = process.env.NEXT_PUBLIC_API_URL;
         const response = await axios.post(`${apiUrl}/create-task`, data);
 
@@ -79,6 +87,11 @@ export default function NewCard({ onClose, id, titleTask, description, final_dat
           final_date: date, 
           priority: taskPriority, 
         };
+        if (isDemo) {
+          updateDemoTask(String(idTask), data);
+          onClose();
+          return;
+        }
         const apiUrl = process.env.NEXT_PUBLIC_API_URL;
         const response = await axios.put(`${apiUrl}/update-task/${idTask}`, data);
       

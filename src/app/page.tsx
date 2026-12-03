@@ -1,10 +1,12 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import KanbanCard from '@/components/KanbanCard';
 import { motion } from 'framer-motion';
 import Message from '@/context/ToastContext';
 import Cookies from 'js-cookie';
+import { useDemoMode } from '@/context/DemoModeContext';
+import { DEMO_CHANGED_EVENT, isValidTaskList, loadDemoTasks, updateDemoTask } from '@/lib/demoTasks';
 
 type ColumnType = {
   name: string;
@@ -29,59 +31,88 @@ const Home = () => {
     finalizado: { name: 'Feito', items: [] },
   });
 
-  const getDadosKanban = async () => {
+  const { isDemo, setIsDemo } = useDemoMode();
+  const [retrying, setRetrying] = useState(false);
+  const demoActiveRef = useRef(false);
+  const [toastKey, setToastKey] = useState(0);
+
+  const notify = (text: string, type: 'success' | 'error' | 'info') => {
+    setMessage(text);
+    setMessageType(type);
+    setToastKey((k) => k + 1);
+  };
+
+  // Retorna true se o backend respondeu com uma lista válida (mesmo vazia).
+  const getDadosKanban = async (): Promise<boolean> => {
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL;
       const response = await axios.get(`${apiUrl}/tasks`);
-  
-        if (response.data.length === 0) {
-          setMessage("Nenhuma tarefa encontarda.\n por favor comece cadastrando uma tarefa.");
-          setMessageType("info");
-        } else {
-          setDadosKanban(response.data);
-          setLoading(false)
-          setMessage(""); 
-        }
+
+      if (!isValidTaskList(response.data)) {
+        throw new Error('Resposta inválida do servidor');
+      }
+
+      // Dados reais substituem completamente qualquer dado de demonstração.
+      demoActiveRef.current = false;
+      setIsDemo(false);
+      setDadosKanban(response.data);
+      setLoading(false);
+      if (response.data.length === 0) {
+        notify("Nenhuma tarefa encontrada.\n por favor comece cadastrando uma tarefa.", "info");
+      } else {
+        setMessage("");
+      }
+      return true;
     } catch (error: any) {
-      setMessage("Houve uma falha ao tentar trazer as tarefas!");
-      setMessageType("error");
-    } 
+      setIsDemo(true);
+      setDadosKanban(loadDemoTasks());
+      setLoading(false);
+      // O toast só aparece na transição para o modo demonstração.
+      if (!demoActiveRef.current) {
+        demoActiveRef.current = true;
+        notify("Modo demonstração ativado. Você está utilizando dados de exemplo; suas alterações ficam salvas apenas neste navegador.", "info");
+      }
+      return false;
+    }
+  };
+
+  const retryConnection = async () => {
+    setRetrying(true);
+    const ok = await getDadosKanban();
+    setRetrying(false);
+    if (ok) {
+      Cookies.remove('kanbanTasks');
+      notify("Conexão restabelecida. Dados reais carregados.", "success");
+    } else {
+      notify("Não foi possível restabelecer a conexão com o servidor.", "error");
+    }
   };
 
   useEffect(() => {
     getDadosKanban();
   }, []);
 
+  // Em modo demonstração, recarrega do localStorage sempre que ele for alterado.
   useEffect(() => {
-    if (dadosKanban.length > 0) {
-      const colunasAtualizadas: any = {
-        pendente: { name: 'Fazer', items: [] },
-        fazendo: { name: 'Fazendo', items: [] },
-        aprovacao: { name: 'Aprovação', items: [] },
-        finalizado: { name: 'Feito', items: [] },
-      };
+    if (!isDemo) return;
+    const refresh = () => setDadosKanban(loadDemoTasks());
+    window.addEventListener(DEMO_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(DEMO_CHANGED_EVENT, refresh);
+  }, [isDemo]);
 
-      dadosKanban.forEach((item) => {
-        switch (item.status) {
-          case 'pendente':
-            colunasAtualizadas.pendente.items.push(item);
-            break;
-          case 'fazendo':
-            colunasAtualizadas.fazendo.items.push(item);
-            break;
-          case 'aprovacao':
-            colunasAtualizadas.aprovacao.items.push(item);
-            break;
-          case 'finalizado':
-            colunasAtualizadas.finalizado.items.push(item);
-            break;
-          default:
-            break;
-        }
-      });
+  useEffect(() => {
+    const colunasAtualizadas: any = {
+      pendente: { name: 'Fazer', items: [] },
+      fazendo: { name: 'Fazendo', items: [] },
+      aprovacao: { name: 'Aprovação', items: [] },
+      finalizado: { name: 'Feito', items: [] },
+    };
 
-      setColumns(colunasAtualizadas);
-    }
+    dadosKanban.forEach((item) => {
+      if (colunasAtualizadas[item.status]) colunasAtualizadas[item.status].items.push(item);
+    });
+
+    setColumns(colunasAtualizadas);
   }, [dadosKanban]);
 
   const renderSkeletons = () => {
@@ -111,6 +142,13 @@ const Home = () => {
       return; // Se não houver mudança válida, sai da função
     }
   
+    if (isDemo) {
+      // Modo demonstração: só localStorage, nada vai para o servidor.
+      const demoItem = columns[currentColumn].items[index];
+      if (demoItem) updateDemoTask(demoItem.id, { status: newStatus as any });
+      return;
+    }
+
     const updatedColumns = { ...columns };
     const itemToMove = updatedColumns[currentColumn].items.splice(index, 1)[0];
   
@@ -145,8 +183,22 @@ const Home = () => {
   
   
   return (
-    <div className="flex min-h-screen flex-col items-center justify-between py-24 w-full">
-      {message && <Message type={messageType} message={message} />}
+    <div className="flex min-h-screen flex-col items-center justify-start py-24 w-full">
+      {message && <Message key={toastKey} type={messageType} message={message} />}
+      {isDemo && (
+        <div className="w-full mb-4 flex justify-end">
+          <button
+            type="button"
+            onClick={retryConnection}
+            disabled={retrying}
+            title="Dados de exemplo salvos apenas neste navegador. Clique para tentar reconectar ao servidor."
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-400 bg-amber-100 px-3 py-0.5 text-xs font-semibold text-amber-900 hover:bg-amber-200 disabled:opacity-60 transition"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+            {retrying ? 'Conectando...' : 'Demonstração'}
+          </button>
+        </div>
+      )}
       <motion.div
         className="grid w-full  sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-8"
         initial={{ opacity: 0, y: 20 }}

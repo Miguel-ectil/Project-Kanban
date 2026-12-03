@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Header from "@/layout/Navbar";
 import Sidebar from "@/layout/Sidebar";
+import { DemoModeProvider } from "@/context/DemoModeContext";
 
 import { ThemeProvider } from 'next-themes';
 
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className={`${inter.className} h-screen flex `}>
+        <DemoModeProvider>
         <Header />
         <Sidebar />
         <div className="flex flex-1">
@@ -33,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             
           </main>
         </div>
+        </DemoModeProvider>
       </body>
     </html>
   );
