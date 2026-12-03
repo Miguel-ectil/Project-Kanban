@@ -14,11 +14,11 @@ const Message: React.FC<MessageProps> = ({ type, message }) => {
   const getColor = () => {
     switch (type) {
       case 'success':
-        return 'bg-green-500';
+        return 'bg-green-600';
       case 'error':
-        return 'bg-red-500';
+        return 'bg-red-600';
       case 'info':
-        return 'bg-blue-500';
+        return 'bg-blue-600';
       default:
         return 'bg-gray-500';
     }
