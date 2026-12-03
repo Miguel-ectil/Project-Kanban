@@ -5,6 +5,7 @@ import { Inter } from "next/font/google";
 import Header from "@/layout/Navbar";
 import Sidebar from "@/layout/Sidebar";
 import { DemoModeProvider } from "@/context/DemoModeContext";
+import { TasksProvider } from "@/context/TasksContext";
 
 import { ThemeProvider } from 'next-themes';
 
@@ -17,25 +18,26 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${inter.className} h-screen flex `}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
         <DemoModeProvider>
+        <TasksProvider>
         <Header />
         <Sidebar />
         <div className="flex flex-1">
           <main className="flex-1 px-5 overflow-auto">
-              <ThemeProvider
-                attribute="class"
-                defaultTheme="system"
-                enableSystem
-                disableTransitionOnChange
-              >
-                {children}
-              </ThemeProvider>
-            
+            {children}
           </main>
         </div>
+        </TasksProvider>
         </DemoModeProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
