@@ -139,15 +139,15 @@ export default function NewCard({ onClose, id, titleTask, description, final_dat
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-2xl">
-                <div className="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white dark:bg-[#1e1d2b] text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-2xl">
+                <div className="bg-white dark:bg-[#1e1d2b] px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
                   <div className=""> {/*sm:flex sm:items-start*/}
                     <div className="mt-3 text-center sm:ml-0 sm:mt-0 sm:text-left">
-                      <Dialog.Title as="h1" className="text-2xl font-semibold leading-6 text-[#48409E]">
+                      <Dialog.Title as="h1" className="text-2xl font-semibold leading-6 text-[#48409E] dark:text-[#BFB9FF]">
                         New Card
                       </Dialog.Title>
                       <div className="mt-6">
-                        <label className="block text-gray-700 text-sm font-bold mb-1" htmlFor="username">
+                        <label className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-1" htmlFor="username">
                           Título da task
                         </label>
                         <input 
@@ -156,11 +156,11 @@ export default function NewCard({ onClose, id, titleTask, description, final_dat
                           type="text"
                           required
                           placeholder='Digite aqui o título da task'
-                          className='border p-2 rounded-lg flex w-full text-black bg-white'
+                          className='border p-2 rounded-lg flex w-full text-black bg-white dark:text-gray-100 dark:bg-[#2c2b42] dark:border-gray-600'
                         />
                         {errors.title && <p className="text-red-500 text-xs mt-0.5 ml-1">{errors.title}</p>}
 
-                        <label className="block text-gray-700 text-sm font-bold mb-1 mt-2" htmlFor="Descrição">
+                        <label className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-1 mt-2" htmlFor="Descrição">
                           Descrição
                         </label>
                         <textarea 
@@ -169,7 +169,7 @@ export default function NewCard({ onClose, id, titleTask, description, final_dat
                           aria-required
                           value={desc}
                           onChange={(e) => setDesc(e.target?.value)}
-                          className='border p-2 rounded-lg w-full text-black bg-white'
+                          className='border p-2 rounded-lg w-full text-black bg-white dark:text-gray-100 dark:bg-[#2c2b42] dark:border-gray-600'
                           placeholder='Digite a descrição'
                         />
                         {errors.description && <p className="text-red-500 text-xs ml-1">{errors.description}</p>}
@@ -177,7 +177,7 @@ export default function NewCard({ onClose, id, titleTask, description, final_dat
                         <div className='flex flex-col sm:flex-row sm:items-center justify-between'>
                           <div className="mb-4 md:mb-0">
                             <label 
-                              className="block text-gray-700 text-sm font-bold mb-1 mt-2" 
+                              className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-1 mt-2" 
                               htmlFor="Descrição"
                             >
                               Data final 
@@ -188,7 +188,7 @@ export default function NewCard({ onClose, id, titleTask, description, final_dat
                               onChange={(e) => setDate(e.target?.value)}
                               type="date"
                               required
-                              className="text-sm text-black border p-2 rounded-lg w-full bg-white px-2.5 appearance-none"
+                              className="text-sm text-black border p-2 rounded-lg w-full bg-white dark:bg-[#2c2b42] dark:text-gray-100 dark:border-gray-600 px-2.5 appearance-none"
                             />
                             <img
                               src="/icons/Vector.svg"
@@ -199,7 +199,7 @@ export default function NewCard({ onClose, id, titleTask, description, final_dat
                           {errors.final_date && <p className="text-red-500 text-xs mt-0.5 ml-1">{errors.final_date}</p>}
                           </div>
                           <div className='mt-4'>
-                            <p className='text-xs text-black mb-1'>Priority</p>
+                            <p className='text-xs text-black dark:text-gray-200 mb-1'>Priority</p>
                             <div className='space-x-3'>
                               <button
                                 type='button'
@@ -235,7 +235,7 @@ export default function NewCard({ onClose, id, titleTask, description, final_dat
                     </div>
                   </div>
                 </div>
-                <div className="bg-gray-50 px-4 py-2.5 sm:flex sm:flex-row-reverse sm:px-6">
+                <div className="bg-gray-50 dark:bg-[#171624] px-4 py-2.5 sm:flex sm:flex-row-reverse sm:px-6">
                   {idTask ? (
                     <button
                       type="button"
